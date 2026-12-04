@@ -15,7 +15,7 @@
     "renovate"
   ],
   "prConcurrentLimit": 10,
-  "minimumReleaseAge": "14 days",
+  "minimumReleaseAge": "2 days",
   "internalChecksFilter": "strict",
   "vulnerabilityAlerts": {
     "enabled": true,
