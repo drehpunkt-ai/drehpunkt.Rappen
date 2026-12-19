@@ -65,12 +65,19 @@ def trivy(programm, *argumente):
     return json.loads(r.stdout or "{}"), ""
 
 
+# Pakete, deren Lücken in einem Image nie zutreffen. linux-libc-dev sind die Header des Kernels zum Bauen: Trivy
+# meldet dort jede Lücke des Kernels, ein Container nutzt aber den Kernel des Servers, und der bekommt seine Updates
+# von Ubuntu (Patchstand, Alarm «Neustart nötig»). Einzelne Ausnahmen in .trivyignore.yaml reichen nicht, weil
+# laufend neue Lücken des Kernels dazukommen.
+OHNE_PAKETE = {"linux-libc-dev"}
+
+
 def funde_images(bericht):
     """Ein Fund pro Lücke, die betroffenen Pakete zusammengefasst."""
     funde = {}
     for ziel in bericht.get("Results") or []:
         for v in ziel.get("Vulnerabilities") or []:
-            if not v.get("FixedVersion"):
+            if not v.get("FixedVersion") or v.get("PkgName") in OHNE_PAKETE:
                 continue
             f = funde.setdefault(v["VulnerabilityID"], {
                 "stufe": v["Severity"], "id": v["VulnerabilityID"], "pakete": [], "orte": [],
